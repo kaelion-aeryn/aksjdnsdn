@@ -1,0 +1,27 @@
+{
+  "used": [
+    "7K3ASM",
+    "tttttt",
+    "B4AACECD4AAA8C4BBE3"
+  ],
+  "history": [
+    {
+      "code": "7K3ASM",
+      "accounts": 5,
+      "ok": 0,
+      "time": "2025-08-16T11:11:28"
+    },
+    {
+      "code": "tttttt",
+      "accounts": 10,
+      "ok": 0,
+      "time": "2025-08-16T11:16:24"
+    },
+    {
+      "code": "B4AACECD4AAA8C4BBE3",
+      "accounts": 5,
+      "ok": 0,
+      "time": "2025-08-16T11:21:55"
+    }
+  ]
+}

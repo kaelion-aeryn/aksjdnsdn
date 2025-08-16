@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Panel</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    .admin-section { margin-bottom: 32px; }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #181f2a;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 12px rgba(10,170,255,0.08);
+    }
+    .admin-table th, .admin-table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid #222c3a;
+      color: #e0f7ff;
+      font-size: 0.98rem;
+    }
+    .admin-table th {
+      background: #0af2;
+      color: #fff;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .admin-table tr:last-child td {
+      border-bottom: none;
+    }
+    .admin-btn, .admin-action-btn {
+      background: linear-gradient(90deg, #0af 60%, #09c 100%);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 6px;
+      transition: background 0.2s, transform 0.1s;
+      font-size: 0.95rem;
+      margin-bottom: 0;
+    }
+    .admin-btn:hover, .admin-action-btn:hover {
+      background: linear-gradient(90deg, #09c 60%, #0af 100%);
+      transform: translateY(-2px) scale(1.04);
+    }
+    .admin-action-btn { padding: 5px 12px; font-size: 0.92rem; margin-right: 0; }
+    .admin-add-form { display: none; margin-bottom: 12px; gap: 8px; align-items: center; }
+    .admin-add-form input, .admin-add-form select { padding: 7px 10px; border-radius: 6px; border: 1px solid #222c3a; background: #232b3a; color: #fff; }
+    .admin-add-form input[type="date"] { color-scheme: dark; }
+    .admin-add-btn { margin-bottom: 10px; }
+    .status-banned { color: #ff4d4f; font-weight: bold; }
+    .status-active { color: #0f0; font-weight: bold; }
+    .status-expired { color: #ffa500; font-weight: bold; }
+    @media (max-width: 700px) {
+      .admin-table th, .admin-table td { font-size: 0.85rem; padding: 8px 6px; }
+    }
+  </style>
+  <script>
+    function toggleAddForm(id) {
+      var f = document.getElementById(id);
+      if (f.style.display === 'none' || f.style.display === '') f.style.display = 'flex';
+      else f.style.display = 'none';
+    }
+  </script>
+</head>
+<body>
+  <div class="container" style="max-width:800px;">
+    <h2>👑 Admin Panel</h2>
+    {% if msg %}
+      <p style="color:#0f0;"><b>{{ msg }}</b></p>
+    {% endif %}
+
+    <!-- IP Terblokir -->
+    <div class="admin-section">
+      <h3>🔒 IP Terblokir</h3>
+      <button class="admin-btn admin-add-btn" onclick="toggleAddForm('add-ip-form')">+ Add IP</button>
+      <form id="add-ip-form" class="admin-add-form" method="post">
+        <input type="text" name="value" placeholder="IP address" required style="flex:1;">
+        <button class="admin-btn" name="action" value="ban">Ban IP</button>
+      </form>
+      <table class="admin-table">
+        <thead>
+          <tr><th>IP Address</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+          {% for ip in data.banned_ips %}
+            <tr>
+              <td>{{ ip }}</td>
+              <td>
+                <form method="post" style="display:inline;">
+                  <input type="hidden" name="value" value="{{ ip }}">
+                  <button class="admin-action-btn" name="action" value="unban">Unban</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="2">– kosong –</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Statistik Referral -->
+    <div class="admin-section">
+      <h3>📊 Statistik Referral</h3>
+      <table class="admin-table">
+        <thead>
+          <tr><th>Referral Code</th><th>Jumlah Akun</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+          {% for ref, count in data.ref_counts.items() %}
+            <tr>
+              <td>{{ ref }}</td>
+              <td>{{ count }} akun</td>
+              <td>
+                <form method="post" style="display:inline;">
+                  <input type="hidden" name="value" value="{{ ref }}">
+                  <button class="admin-action-btn" name="action" value="reset_ref">Reset</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="3">– kosong –</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Manajemen VIP Key -->
+    <div class="admin-section">
+      <h3>🔑 Manajemen VIP Key</h3>
+      <button class="admin-btn admin-add-btn" onclick="toggleAddForm('add-key-form')">+ Add Key</button>
+      <form id="add-key-form" class="admin-add-form" method="post">
+        <input type="text" name="vipkey" placeholder="VIP Key (atau kosong untuk generate)" style="flex:2; min-width:140px; font-size:1rem;">
+        <input type="date" name="expired" required style="flex:1; min-width:120px; font-size:1rem;">
+        <button class="admin-btn" name="action" value="addkey" style="flex:1; min-width:110px; font-size:1rem;">Tambah Key</button>
+      </form>
+      <table class="admin-table">
+        <thead>
+          <tr><th>Key</th><th>Expired</th><th>Status</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+          {% if data.vip_keys %}
+            {% for key, info in data.vip_keys.items() %}
+              <tr>
+                <td>{{ key }}</td>
+                <td>{{ info.expired }}</td>
+                <td>
+                  {% if info.status == 'banned' %}
+                    <span class="status-banned">Banned</span>
+                  {% elif info.status == 'active' %}
+                    <span class="status-active">Active</span>
+                  {% else %}
+                    <span class="status-expired">Expired</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <form method="post" style="display:inline;">
+                    <input type="hidden" name="vipkey" value="{{ key }}">
+                    {% if info.status == 'banned' %}
+                      <button class="admin-action-btn" name="action" value="unban_key">Unban</button>
+                    {% else %}
+                      <button class="admin-action-btn" name="action" value="ban_key">Ban</button>
+                    {% endif %}
+                    <button class="admin-action-btn" name="action" value="delkey">Hapus</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="4" style="text-align:center;">Belum ada data</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

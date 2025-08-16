@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Flashback Booster</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <!-- Google Fonts for JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <!-- SweetAlert2 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>🚀 YogaxD Flashback Referral Booster</h2>
+    </div>
+    <form id="form">
+      <label>Invite Code</label>
+      <input type="text" id="ref" placeholder="Masukkan invite code" required>
+      <label>Jumlah Akun (max 10)</label>
+      <input type="number" id="jumlah" value="5" min="1" max="10" required>
+      <button type="submit">🚀 Mulai</button>
+    </form>
+    <div id="logbox" class="log"></div>
+    <div class="social">
+      <a href="https://instagram.com/yogakokxd" target="_blank" aria-label="Instagram">
+        <span class="icon">📸</span>
+      </a>
+      <a href="https://github.com/yogaxdd" target="_blank" aria-label="GitHub">
+        <span class="icon">🐙</span>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // Welcome modal pake SweetAlert2
+    window.onload = () => {
+      Swal.fire({
+        title: '<strong>Selamat Datang <u>Brok!</u></strong>',
+        icon: 'info',
+        html: `
+          Website ini hanya sementara<br><br>
+          tidak tau kapan bakal <b>offline</b>.<br><br>
+          Puas-puasin dah!
+        `,
+        showCloseButton: true,
+        showCancelButton: true,
+        focusConfirm: false,
+        confirmButtonText: '<i class="fa fa-thumbs-up"></i> Oke, Gas!',
+      });
+    };
+
+    const socket = io();
+    const form = document.getElementById("form");
+    const logbox = document.getElementById("logbox");
+
+    form.onsubmit = e => {
+      e.preventDefault();
+      logbox.innerText = "⏳ Sedang berjalan...\n";
+      socket.emit("start", {
+        ref: ref.value,
+        jumlah: jumlah.value
+      });
+    };
+
+    socket.on("log", msg => {
+      logbox.innerText += msg + "\n";
+      logbox.scrollTop = logbox.scrollHeight;
+    });
+
+    // Done modal pake SweetAlert2
+    socket.on("done", () => {
+      Swal.fire({
+        title: '<strong>Done!</strong>',
+        icon: 'success',
+        html: 'Akun berhasil dibuat!',
+        confirmButtonText: 'OK'
+      });
+    });
+
+    // Password field removed; backend no longer needs it.
+  </script>
+</body>
+</html>

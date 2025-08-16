@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Premium Booster</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/static/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+  <style>
+    .premium-box { max-width: 400px; margin: 60px auto 0 auto; background: var(--card-bg); border-radius: var(--border-radius); box-shadow: 0 8px 32px 0 rgba(10,170,255,0.18); padding: 32px 24px 24px 24px; text-align: center; }
+    .premium-btn { background: linear-gradient(90deg, #0af 60%, #09c 100%); color: #fff; border: none; border-radius: 8px; padding: 12px 32px; font-size: 1.1rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(10,170,255,0.10); transition: background 0.2s, transform 0.1s; margin-bottom: 18px; }
+    .premium-btn:hover { background: linear-gradient(90deg, #09c 60%, #0af 100%); transform: translateY(-2px) scale(1.04); }
+    .key-box { background: #181f2a; color: #0af; font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; padding: 12px 10px; border-radius: 8px; margin: 12px 0; word-break: break-all; }
+    @media (max-width: 600px) { .premium-box { max-width: 98vw; padding: 18px 4vw; } .premium-btn { width: 100%; font-size: 1rem; padding: 10px 0; } }
+  </style>
+</head>
+<body>
+  <div class="premium-box" id="premium-getkey">
+    <h2>Premium Booster</h2>
+    <button class="premium-btn" id="get-key-btn">Get Key</button>
+    <div id="timer-box" style="margin:10px 0 0 0;"></div>
+    <div id="key-box" style="display:none;"></div>
+    <div id="copy-msg" style="color:#0af;margin-top:6px;"></div>
+  </div>
+  <div class="premium-box" id="premium-login" style="display:none;">
+    <h2>Login Premium</h2>
+    <form id="premium-login-form">
+      <input type="text" id="premium-key" placeholder="Masukkan Premium Key" required style="margin-bottom:18px;">
+      <button type="submit" class="premium-btn" style="width:100%;">Login</button>
+    </form>
+    <div id="premium-login-msg" style="color:#ff4d4f;margin-top:10px;"></div>
+  </div>
+  <div class="premium-box" id="premium-main" style="display:none;">
+    <h2>Premium Booster</h2>
+    <div class="premium-grid">
+      <!-- Form 1 -->
+      <div class="premium-form">
+        <form id="form1">
+          <label>Invite Code</label>
+          <input type="text" id="ref1" placeholder="Masukkan invite code" required>
+          <label>Jumlah Akun (max 10)</label>
+          <input type="number" id="jumlah1" value="5" min="1" max="10" required>
+          <button type="submit">🚀 Mulai</button>
+        </form>
+        <div id="logbox1" class="log"></div>
+      </div>
+      <!-- Form 2 -->
+      <div class="premium-form">
+        <form id="form2">
+          <label>Invite Code</label>
+          <input type="text" id="ref2" placeholder="Masukkan invite code" required>
+          <label>Jumlah Akun (max 10)</label>
+          <input type="number" id="jumlah2" value="5" min="1" max="10" required>
+          <button type="submit">🚀 Mulai</button>
+        </form>
+        <div id="logbox2" class="log"></div>
+      </div>
+      <!-- Form 3 -->
+      <div class="premium-form">
+        <form id="form3">
+          <label>Invite Code</label>
+          <input type="text" id="ref3" placeholder="Masukkan invite code" required>
+          <label>Jumlah Akun (max 10)</label>
+          <input type="number" id="jumlah3" value="5" min="1" max="10" required>
+          <button type="submit">🚀 Mulai</button>
+        </form>
+        <div id="logbox3" class="log"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const socket = io();
+    let generatedKey = null;
+    let timer = null;
+    let timeLeft = 60;
+    document.getElementById('get-key-btn').onclick = function() {
+      document.getElementById('get-key-btn').disabled = true;
+      document.getElementById('timer-box').innerText = 'Tunggu 60 detik...';
+      timeLeft = 60;
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timer-box').innerText = 'Tunggu ' + timeLeft + ' detik...';
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          document.getElementById('timer-box').innerText = 'Mengambil key...';
+          socket.emit('get_premium_key');
+        }
+      }, 1000);
+    };
+    socket.on('premium_key_generated', data => {
+      generatedKey = data.key;
+      document.getElementById('timer-box').innerText = '';
+      document.getElementById('key-box').style.display = '';
+      document.getElementById('key-box').innerHTML = `<span class='key-box'>${data.key}</span><br><button class='premium-btn' id='copy-key-btn' style='padding:6px 18px;font-size:0.95rem;'>Salin Key</button><br><button class='premium-btn' id='to-login-btn' style='padding:6px 18px;font-size:0.95rem;margin-top:8px;'>Login Premium</button>`;
+      document.getElementById('copy-msg').innerText = '';
+      document.getElementById('copy-key-btn').onclick = function() {
+        navigator.clipboard.writeText(data.key);
+        document.getElementById('copy-msg').innerText = 'Key berhasil disalin!';
+      };
+      document.getElementById('to-login-btn').onclick = function() {
+        document.getElementById('premium-getkey').style.display = 'none';
+        document.getElementById('premium-login').style.display = '';
+        document.getElementById('premium-key').value = data.key;
+      };
+    });
+    // Login premium
+    document.getElementById('premium-login-form').onsubmit = function(e) {
+      e.preventDefault();
+      const key = document.getElementById('premium-key').value.trim();
+      socket.emit('premium_login', { key });
+    };
+    socket.on('premium_login_result', res => {
+      if (res.success) {
+        document.getElementById('premium-login').style.display = 'none';
+        document.getElementById('premium-main').style.display = '';
+      } else {
+        document.getElementById('premium-login-msg').innerText = res.msg || 'Key tidak valid/expired!';
+      }
+    });
+    // Handler for each form
+    for (let i = 1; i <= 3; i++) {
+      const form = document.getElementById(`form${i}`);
+      const logbox = document.getElementById(`logbox${i}`);
+      form.onsubmit = e => {
+        e.preventDefault();
+        logbox.innerText = "⏳ Sedang berjalan...\n";
+        socket.emit("start", {
+          ref: document.getElementById(`ref${i}`).value,
+          jumlah: document.getElementById(`jumlah${i}`).value
+        });
+      };
+    }
+    // Global log and done event handler
+    socket.on("log", msg => {
+      for (let i = 1; i <= 3; i++) {
+        const logbox = document.getElementById(`logbox${i}`);
+        if (logbox.innerText.startsWith("⏳ Sedang berjalan")) {
+          logbox.innerText += msg + "\n";
+          logbox.scrollTop = logbox.scrollHeight;
+          break;
+        }
+      }
+    });
+    socket.on("done", () => {
+      Swal.fire({
+        title: '<strong>Congrats!</strong>',
+        icon: 'success',
+        html: 'Your account is created!',
+        confirmButtonText: 'OK'
+      });
+      for (let i = 1; i <= 3; i++) {
+        const logbox = document.getElementById(`logbox${i}`);
+        if (logbox.innerText.startsWith("⏳ Sedang berjalan")) {
+          logbox.innerText += "✅ Selesai bro!\n";
+          break;
+        }
+      }
+    });
+    // Password removed; backend no longer needs it.
+  </script>
+</body>
+</html>

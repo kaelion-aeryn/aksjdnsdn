@@ -1,0 +1,53 @@
+{
+  "ref_counts": {
+    "3ACE71D2391CC125F4B": 25
+  },
+  "banned_ips": [
+    "127.0.0.1"
+  ],
+  "ip_counts": {
+    "127.0.0.1": 5
+  },
+  "vip_keys": {
+    "2990LCPEH8QOSUQS": {
+      "expired": "2026-07-07",
+      "status": "active",
+      "created": "2025-07-07"
+    },
+    "NNX655NTTH8REMMP": {
+      "expired": "2025-07-07",
+      "status": "banned",
+      "created": "2025-07-07"
+    }
+  },
+  "vip_boosters": {
+    "2990LCPEH8QOSUQS": {}
+  },
+  "premium_keys": {
+    "QPTPF7RBERALH3TA": {
+      "expired": "2025-07-08",
+      "status": "active",
+      "created": "2025-07-07"
+    },
+    "KRCJBMM7TDWC3OJ9": {
+      "expired": "2025-07-08",
+      "status": "active",
+      "created": "2025-07-07"
+    },
+    "H1ESLM2NQETKB983": {
+      "expired": "2025-07-08",
+      "status": "active",
+      "created": "2025-07-07"
+    },
+    "DMLT7LLRKI5GF6CD": {
+      "expired": "2025-07-08",
+      "status": "active",
+      "created": "2025-07-07"
+    },
+    "GN5C2MZJ5F8E0RGQ": {
+      "expired": "2025-08-17",
+      "status": "active",
+      "created": "2025-08-16"
+    }
+  }
+}

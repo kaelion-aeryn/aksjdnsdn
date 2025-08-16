@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Full VIP Member Booster</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/static/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+  <style>
+    .vip-login-box {
+      max-width: 400px;
+      margin: 60px auto 0 auto;
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: 0 8px 32px 0 rgba(10,170,255,0.18);
+      padding: 32px 24px 24px 24px;
+      text-align: center;
+    }
+    .vip-main {
+      max-width: 1200px;
+      margin: 0 auto;
+      margin-top: 32px;
+    }
+    .vip-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .vip-booster-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      justify-content: center;
+      margin-top: 24px;
+    }
+    .vip-booster {
+      min-width: 320px;
+      max-width: 370px;
+      flex: 1 1 320px;
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: 0 8px 32px 0 rgba(10,170,255,0.18);
+      padding: 24px 18px 18px 18px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .vip-add-btn {
+      display: block;
+      margin: 0 auto 24px auto;
+      background: linear-gradient(90deg, #0af 60%, #09c 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 32px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(10,170,255,0.10);
+      transition: background 0.2s, transform 0.1s;
+    }
+    .vip-add-btn:hover {
+      background: linear-gradient(90deg, #09c 60%, #0af 100%);
+      transform: translateY(-2px) scale(1.04);
+    }
+    @media (max-width: 1100px) {
+      .vip-booster-list { flex-direction: column; align-items: center; }
+      .vip-booster { width: 100%; max-width: 98vw; }
+    }
+    @media (max-width: 600px) {
+      .vip-main {
+        max-width: 100vw;
+        margin: 0;
+        padding: 0 2vw;
+      }
+      .vip-header h2 {
+        font-size: 1.1rem;
+        padding: 0 2vw;
+      }
+      .vip-add-btn {
+        width: 100%;
+        font-size: 1rem;
+        padding: 10px 0;
+      }
+      .vip-booster-list {
+        gap: 16px;
+        margin-top: 12px;
+      }
+      .vip-booster {
+        min-width: 0;
+        max-width: 100vw;
+        padding: 14px 6px 12px 6px;
+        font-size: 0.95rem;
+      }
+      .vip-booster label, .vip-booster input, .vip-booster button {
+        font-size: 0.95rem;
+      }
+      .log {
+        font-size: 0.8rem;
+        min-height: 60px;
+        max-height: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="vip-login" class="vip-login-box">
+    <h2>🔑 VIP Member Login</h2>
+    <form id="vip-login-form">
+      <input type="text" id="vip-key" placeholder="Masukkan VIP Key" required style="margin-bottom:18px;">
+      <button type="submit" class="vip-add-btn" style="width:100%;">Login</button>
+    </form>
+    <div id="vip-login-msg" style="color:#ff4d4f;margin-top:10px;"></div>
+  </div>
+  <div id="vip-main" class="vip-main" style="display:none;">
+    <div class="vip-header" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <h2 style="margin-bottom:10px;">🚀 Full VIP Booster <span style="font-size:1.1rem;">(Tanpa Limit, Multi-Thread, Paralel Sepuasnya)</span></h2>
+      <button id="logout-btn" class="vip-add-btn" style="background:#222;color:#ff4d4f;width:auto;padding:8px 18px;font-size:1rem;">Logout</button>
+    </div>
+    <button class="vip-add-btn" id="add-booster">+ Tambah Booster</button>
+    <div class="vip-booster-list" id="booster-list"></div>
+  </div>
+  <script>
+    const socket = io();
+    let vipKey = null;
+    // Auto-login if key in localStorage
+    window.onload = function() {
+      const savedKey = localStorage.getItem('vip_key');
+      if (savedKey) {
+        document.getElementById('vip-key').value = savedKey;
+        socket.emit('vip_login', { key: savedKey });
+      }
+    };
+    // Login logic
+    document.getElementById('vip-login-form').onsubmit = function(e) {
+      e.preventDefault();
+      const key = document.getElementById('vip-key').value.trim();
+      socket.emit('vip_login', { key });
+    };
+    socket.on('vip_login_result', res => {
+      if (res.success) {
+        vipKey = res.key;
+        localStorage.setItem('vip_key', vipKey);
+        document.getElementById('vip-login').style.display = 'none';
+        document.getElementById('vip-main').style.display = '';
+        socket.emit('fetch_vip_boosters', { key: vipKey });
+      } else {
+        document.getElementById('vip-login-msg').innerText = res.msg || 'Key tidak valid atau sudah expired/banned!';
+        localStorage.removeItem('vip_key');
+      }
+    });
+    // Logout logic
+    document.getElementById('logout-btn').onclick = function() {
+      localStorage.removeItem('vip_key');
+      location.reload();
+    };
+    // Render all boosters from backend
+    socket.on('vip_boosters_data', data => {
+      const list = document.getElementById('booster-list');
+      list.innerHTML = '';
+      for (const [booster_id, info] of Object.entries(data)) {
+        if (info.status === 'running') {
+          renderBoosterForm(booster_id, info);
+        } else {
+          renderBooster(booster_id, info);
+        }
+      }
+    });
+    // Add booster form
+    let boosterCount = 0;
+    document.getElementById('add-booster').onclick = function() {
+      boosterCount++;
+      const idx = Date.now() + '-' + boosterCount;
+      // Show form for new booster
+      const booster = document.createElement('div');
+      booster.className = 'vip-booster';
+      booster.innerHTML = `
+        <form id="form${idx}">
+          <label>Invite Code</label>
+          <input type="text" id="ref${idx}" placeholder="Masukkan invite code" required>
+          <label>Jumlah Akun (max 10)</label>
+          <input type="number" id="jumlah${idx}" value="5" min="1" max="10" required>
+          <button type="submit">🚀 Mulai</button>
+        </form>
+        <div id="logbox${idx}" class="log"></div>
+      `;
+      document.getElementById('booster-list').appendChild(booster);
+      booster.querySelector('form').onsubmit = function(e) {
+        e.preventDefault();
+        const ref = document.getElementById(`ref${idx}`).value;
+        const jumlah = parseInt(document.getElementById(`jumlah${idx}`).value);
+        const logbox = document.getElementById(`logbox${idx}`);
+        logbox.innerText = '⏳ Sedang berjalan...\n';
+        // Use the same 'start' event to reuse the new backend flow
+        socket.emit('start', { ref, jumlah });
+        // Setelah submit, fetch ulang booster dari backend
+        setTimeout(() => socket.emit('fetch_vip_boosters', { key: vipKey }), 1000);
+        // Hapus form setelah submit agar tidak dobel
+        setTimeout(() => booster.remove(), 1200);
+      };
+    };
+    // Render booster dari backend
+    function renderBooster(booster_id, info) {
+      const list = document.getElementById('booster-list');
+      const booster = document.createElement('div');
+      booster.className = 'vip-booster';
+      booster.id = `booster-${booster_id}`;
+      booster.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-weight:600;">${info.ref || ''}</span>
+          <button onclick="deleteBooster('${booster_id}')" style="background:none;border:none;color:#ff4d4f;font-size:1.3rem;font-weight:bold;cursor:pointer;">&times;</button>
+        </div>
+        <div style="font-size:0.95rem;margin-bottom:4px;">Akun: ${info.jumlah} | ${info.start_time || ''}</div>
+        <div id="logbox-${booster_id}" class="log" style="min-height:90px;max-height:220px;overflow-y:auto;"></div>
+        <div style="margin-top:4px;font-size:0.92rem;">Status: <b>${info.status}</b></div>
+      `;
+      list.appendChild(booster);
+      // Render log
+      const logbox = document.getElementById(`logbox-${booster_id}`);
+      logbox.innerText = (info.log || []).join('\n');
+      logbox.scrollTop = logbox.scrollHeight;
+    }
+    // Render booster form input jika status running
+    function renderBoosterForm(booster_id, info) {
+      const list = document.getElementById('booster-list');
+      const booster = document.createElement('div');
+      booster.className = 'vip-booster';
+      booster.id = `booster-form-${booster_id}`;
+      booster.innerHTML = `
+        <form>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-weight:600;">${info.ref || ''}</span>
+            <button type="button" onclick="deleteBooster('${booster_id}')" style="background:none;border:none;color:#ff4d4f;font-size:1.3rem;font-weight:bold;cursor:pointer;">&times;</button>
+          </div>
+          <label>Invite Code</label>
+          <input type="text" value="${info.ref || ''}" disabled>
+          <label>Jumlah Akun</label>
+          <input type="number" value="${info.jumlah || ''}" disabled>
+        </form>
+        <div id="logbox-${booster_id}" class="log" style="min-height:90px;max-height:220px;overflow-y:auto;"></div>
+        <div style="margin-top:4px;font-size:0.92rem;">Status: <b>${info.status}</b></div>
+      `;
+      list.appendChild(booster);
+      // Render log
+      const logbox = document.getElementById(`logbox-${booster_id}`);
+      logbox.innerText = (info.log || []).join('\n');
+      logbox.scrollTop = logbox.scrollHeight;
+    }
+    // Delete booster
+    window.deleteBooster = function(booster_id) {
+      if (confirm('Hapus booster ini?')) {
+        socket.emit('delete_vip_booster', { key: vipKey, booster_id });
+      }
+    }
+    // Log handler (real-time update)
+    socket.on('fullvip_log', data => {
+      socket.emit('fetch_vip_boosters', { key: vipKey });
+    });
+    socket.on('fullvip_done', data => {
+      socket.emit('fetch_vip_boosters', { key: vipKey });
+      Swal.fire({
+        title: '<strong>Congrats!</strong>',
+        icon: 'success',
+        html: 'Semua akun selesai dibuat!',
+        confirmButtonText: 'OK'
+      });
+    });
+    // Password/thread fields removed; using unified start flow.
+  </script>
+</body>
+</html>
